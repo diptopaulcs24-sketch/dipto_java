@@ -1,0 +1,172 @@
+import java.util.*;
+class Account {
+    String customerName;
+    int accountNumber;
+    String accountType;
+    double balance;
+
+    Account(String name, int accNo, String type, double initialBalance) {
+        customerName = name;
+        accountNumber = accNo;
+        accountType = type;
+        balance = initialBalance;
+    }
+
+    
+    void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            System.out.println("Amount deposited successfully. New balance: " + balance);
+        } else {
+            System.out.println("Invalid deposit amount!");
+        }
+    }
+
+   
+    void displayBalance() {
+        System.out.println("Account Holder: " + customerName);
+        System.out.println("Account Number: " + accountNumber);
+        System.out.println("Account Type: " + accountType);
+        System.out.println("Current Balance: " + balance);
+    }
+
+   
+    void withdraw(double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            System.out.println("Amount withdrawn successfully. New balance: " + balance);
+        } else {
+            System.out.println("Insufficient funds or invalid amount!");
+        }
+    }
+}
+
+
+class Sav_acct extends Account {
+    final double interestRate = 5.0; 
+
+    Sav_acct(String name, int accNo, double initialBalance) {
+        super(name, accNo, "Savings", initialBalance);
+    }
+/ Compute and deposit compound interest
+    void computeAndDepositInterest(int years) {
+        double interest = balance * Math.pow((1 + interestRate / 100), years) - balance;
+        balance += interest;
+        System.out.println("Interest of " + interest + " added for " + years + " year(s).");
+        System.out.println("Updated balance: " + balance);
+    }
+
+    
+    @Override
+    void withdraw(double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            System.out.println("Withdrawal successful. New balance: " + balance);
+        } else {
+            System.out.
+    /println("Invalid withdrawal amount or insufficient funds!");
+        }
+    }
+}
+
+class Cur_acct extends Account {
+    final double minBalance = 1000.0;
+    final double serviceCharge = 100.0;
+
+    Cur_acct(String name, int accNo, double initialBalance) {
+        super(name, accNo, "Current", initialBalance);
+    }
+
+   
+    @Override
+    void withdraw(double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            System.out.println("Withdrawal successful. New balance: " + balance);
+            checkMinBalance();
+        } else {
+            System.out.println("Invalid withdrawal amount or insufficient funds!");
+        }
+    }
+
+    /
+    void checkMinBalance() {
+        if (balance < minBalance) {
+            balance -= serviceCharge;
+            System.out.println("Balance below minimum! Service charge of " + serviceCharge + " imposed.");
+            System.out.println("Updated balance: " + balance);
+        }
+    }
+}
+
+
+public class Bank {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Enter customer name: ");
+        String name = sc.nextLine();
+
+        System.out.println("Enter account number: ");
+        int accNo = sc.nextInt();
+
+        System.out.println("Enter account type (1 for Savings / 2 for Current): ");
+        int type = sc.nextInt();
+
+        System.out.println("Enter initial deposit amount: ");
+        double balance = sc.nextDouble();
+
+        Account account;
+        if (type == 1) {
+            account = new Sav_acct(name, accNo, balance);
+        } else {
+            account = new Cur_acct(name, accNo, balance);
+        }
+
+        int choice;
+        do {
+            System.out.println("\n--- Banking Menu ---");
+            System.out.println("1. Deposit");
+            System.out.println("2. Withdraw");
+            System.out.println("3. Display Balance");
+            if (account instanceof Sav_acct)
+                System.out.println("4. Compute Interest");
+            System.out.println("5. Exit");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter deposit amount: ");
+                    double dep = sc.nextDouble();
+                    account.deposit(dep);
+                    break;
+                case 2:
+                    System.out.print("Enter withdrawal amount: ");
+                    double wd = sc.nextDouble();
+                    account.withdraw(wd);
+                    break;
+                case 3:
+                    account.displayBalance();
+                   break;
+                case 4:
+                    if (account instanceof Sav_acct) {
+                        System.out.print("Enter number of years: ");
+                        int yrs = sc.nextInt();
+                        ((Sav_acct) account).computeAndDepositInterest(yrs);
+                    } else {
+                        System.out.println("Interest computation not available for Current Account!");
+                    }
+                    break;
+                case 5:
+                    System.out.println("Thank you for banking with us!");
+                    break;
+                default:
+                    System.out.println("Invalid choice!");
+            }
+
+        } while (choice != 5);
+
+        sc.close();
+    }
+}
